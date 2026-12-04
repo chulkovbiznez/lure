@@ -42,8 +42,10 @@ import com.google.androidbrowserhelper.trusted.TwaProviderPicker;
  * Если что-то не получилось — старый путь launchTwa() из библиотеки.
  */
 public class EgLauncherActivity extends LauncherActivity {
-    private static final Uri ORIGIN = Uri.parse("https://app.eaglesteam.ru");
-    private static final Uri START = Uri.parse("https://app.eaglesteam.ru/profile.html?app=android&v=22&ac=23");
+    // 1.23: адрес берём из DEFAULT_URL своей иконки (EAGLES, Контакты, Карты, LURE, EYRIE, Обучение).
+    // Сайт переехал на eaglesteam.ru; app. и lure. — тоже «свои» адреса (без полоски Chrome, если там есть assetlinks).
+    private static final java.util.List<String> EXTRA_ORIGINS = java.util.Arrays.asList(
+            "https://eaglesteam.ru", "https://app.eaglesteam.ru", "https://lure.eaglesteam.ru");
     private static final long MAX_WAIT_MS = 4000;
 
     private final Handler mHandler = new Handler(Looper.getMainLooper());
@@ -86,6 +88,8 @@ public class EgLauncherActivity extends LauncherActivity {
         } catch (Throwable ignored) { }
         super.onCreate(savedInstanceState);
         if (isFinishing()) return;
+        final Uri START = getLaunchingUrl();
+        final Uri ORIGIN = Uri.parse(START.getScheme() + "://" + START.getHost());
         showSplash();
         mHandler.postDelayed(this::go, MAX_WAIT_MS);
         try {
@@ -211,6 +215,12 @@ public class EgLauncherActivity extends LauncherActivity {
             TrustedWebActivityIntentBuilder b = new TrustedWebActivityIntentBuilder(getLaunchingUrl())
                     .setDefaultColorSchemeParams(new CustomTabColorSchemeParams.Builder()
                             .setToolbarColor(bg).setNavigationBarColor(bg).build());
+            try {
+                java.util.List<String> extra = new java.util.ArrayList<>();
+                String own = getLaunchingUrl().getScheme() + "://" + getLaunchingUrl().getHost();
+                for (String o : EXTRA_ORIGINS) if (!o.equals(own)) extra.add(o);
+                b.setAdditionalTrustedOrigins(extra);
+            } catch (Throwable ignored) { }
             if (mSplashOk) {
                 Bundle sp = new Bundle();
                 sp.putString(SplashScreenParamKey.KEY_VERSION, SplashScreenVersion.V1);

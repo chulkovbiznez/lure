@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="asset_statements" translatable="false">[{ \"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://app.eaglesteam.ru\"} }]</string>
+  <string name="asset_statements" translatable="false">[{ \"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://eaglesteam.ru\"} }, { \"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://app.eaglesteam.ru\"} }, { \"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://lure.eaglesteam.ru\"} }]</string>
+  <string-array name="eg_origins" translatable="false">
+    <item>https://eaglesteam.ru</item>
+    <item>https://app.eaglesteam.ru</item>
+    <item>https://lure.eaglesteam.ru</item>
+  </string-array>
 </resources>

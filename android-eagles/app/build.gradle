@@ -6,8 +6,10 @@ android {
     applicationId 'ru.eaglesteam.app'
     minSdk 24
     targetSdk 34
-    versionCode 23
-    versionName '1.22'
+    versionCode 24
+    versionName '1.23'
+    // 1.23: адрес сайта в одном месте. Переезд app.eaglesteam.ru → eaglesteam.ru (04.12.2026)
+    manifestPlaceholders = [egHost: 'eaglesteam.ru']
   }
   buildTypes { release { minifyEnabled false } }
   compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
