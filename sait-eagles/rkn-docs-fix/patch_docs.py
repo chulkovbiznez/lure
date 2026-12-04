@@ -27,7 +27,8 @@ for n in ['faq','oferta','soglashenie','politika','partner','vyplaty','rassylki'
             'В EAGLES трансграничная передача персональных данных не осуществляется: сервер, база данных и почтовый сервис находятся на территории Российской Федерации. '
             'Сервис LURE (lure.eaglesteam.ru) передаёт запросы и файлы зарубежным поставщикам нейросетей; это описано в <a href="https://lure.eaglesteam.ru/politika.html">Политике LURE</a>, отдельное согласие даётся при входе в LURE.', n)
     wr(n + '.html', t)
-t = rd('marketing.html'); t = one(t, 'получай доход каждую неделю', 'можно получать вознаграждение по правилам выплат', 'marketing'); wr('marketing.html', t)
+import re
+t = rd('marketing.html'); t, k = re.subn(r'получай\s+доход\s+каждую\s+неделю', 'можно получать вознаграждение по правилам выплат', t); assert k == 1, ('marketing', k); wr('marketing.html', t)
 t = rd('v.html'); assert t.count('</body>') == 1
 t = t.replace('</body>', '<div style="max-width:560px;margin:18px auto 24px;padding:0 16px;font:500 11.5px/1.5 system-ui,sans-serif;color:#8d857a;text-align:center">Мы запоминаем, что ты открыл эту ссылку и сколько посмотрел, чтобы автор ссылки мог тебе написать. Подробнее: <a href="/politika.html" style="color:#c9a24a">Политика конфиденциальности</a>.</div></body>'); wr('v.html', t)
 print('ok')
