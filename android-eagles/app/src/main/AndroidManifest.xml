@@ -129,6 +129,15 @@
         <category android:name="android.intent.category.LAUNCHER"/>
       </intent-filter>
     </activity>
+    <activity android:name=".PinIconsActivity" android:exported="true" android:excludeFromRecents="true"
+        android:taskAffinity="ru.eaglesteam.app.icons" android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <category android:name="android.intent.category.BROWSABLE"/>
+        <data android:scheme="eagles" android:host="icons"/>
+      </intent-filter>
+    </activity>
     <activity android:name="com.google.androidbrowserhelper.trusted.FocusActivity"/>
     <activity android:name=".CallActionActivity" android:exported="false" android:excludeFromRecents="true" android:noHistory="true"
         android:taskAffinity="" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
