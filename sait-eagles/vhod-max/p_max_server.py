@@ -23,6 +23,7 @@ BLOCK = r'''
   // → бот присылает ему в МАКС 6 цифр → человек вводит их на сайте → max_verify создаёт аккаунт и вход.
   // Вход: login_request по ID шлёт код в МАКС (если МАКС привязан). Привязка к старому аккаунту: max_link_start (с ключом входа).
   if (action === 'max_start') {
+    if (typeof PREVIEW_MODE !== 'undefined' && PREVIEW_MODE) return jsonOut_({ ok: false, error: 'reg_closed' });   // витрина: регистрация закрыта до декабря
     if (PropertiesService.getScriptProperties().getProperty('REG_CLOSED_MAX') === '1') return jsonOut_({ ok: false, error: 'reg_closed' });
     var mxFirst = cleanName_(p.first), mxLast = cleanName_(p.last);
     var mxTg = cleanTg_(p.tg), mxMx = cleanMax_(p.max), mxWa = cleanPhone_(p.wa), mxPh = cleanPhone_(p.phone);
@@ -178,7 +179,7 @@ function maxTooOften_(key) {
   return false;
 }
 '''
-rep("// ---------- запросы ----------\nfunction doGet(e) {", HELP + "\n// ---------- запросы ----------\nfunction doGet(e) {")
+rep("\nfunction doGet(e) {\n  ensureOwner_();", "\n" + HELP + "\nfunction doGet(e) {\n  ensureOwner_();")
 
 # 7. «me» сообщает, привязан ли МАКС
 rep("tg: mu.tg, max: mu.maxUrl,", "maxLinked: !!mu.maxId, tg: mu.tg, max: mu.maxUrl,")
