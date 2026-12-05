@@ -3,10 +3,12 @@
 import sys
 p = sys.argv[1]
 s = open(p, encoding='utf-8').read()
+FAILS = []
 def rep(a, b, n=1):
     global s
     c = s.count(a)
-    if c != n: sys.exit('FAIL count %d != %d for: %s' % (c, n, a[:90]))
+    if c != n:
+        FAILS.append('FAIL count %d != %d for: %s' % (c, n, a[:90].replace('\n', ' / '))); return
     s = s.replace(a, b)
 
 # 1. колонка MaxId у людей
@@ -121,7 +123,7 @@ rep("  // ===== дальше всё только с ключом входа ====
     "  }\n")
 
 # 4. вход по ID: если МАКС привязан — код в МАКС, иначе почта как раньше
-rep("    if (tooOften_(u.email)) return jsonOut_({ ok: false, error: 'too_often' });\n\n    var code2 = makeOtp_();",
+rep("    if (tooOften_(u.email)) return jsonOut_({ ok: false, error: 'too_often' });\n    var lmh = mailHour_('l:' + u.id);",
     "    if (u.maxId) {\n"
     "      if (maxTooOften_('L' + u.id)) return jsonOut_({ ok: false, error: 'too_often' });\n"
     "      var codeM = makeOtp_();\n"
@@ -131,7 +133,7 @@ rep("    if (tooOften_(u.email)) return jsonOut_({ ok: false, error: 'too_often'
     "      return jsonOut_({ ok: true, id: u.id, via: 'max', emailHint: '' });\n"
     "    }\n"
     "    if (!u.email) return jsonOut_({ ok: false, error: 'max_failed' });\n"
-    "    if (tooOften_(u.email)) return jsonOut_({ ok: false, error: 'too_often' });\n\n    var code2 = makeOtp_();")
+    "    if (tooOften_(u.email)) return jsonOut_({ ok: false, error: 'too_often' });\n    var lmh = mailHour_('l:' + u.id);")
 
 # 5. восстановление ПИН: код в МАКС, если привязан
 rep("    if (!u || !u.email) return jsonOut_({ ok: false, error: 'no_email' });\n    if (tooOften_(u.email))",
@@ -180,5 +182,7 @@ rep("// ---------- запросы ----------\nfunction doGet(e) {", HELP + "\n//
 
 # 7. «me» сообщает, привязан ли МАКС
 rep("tg: mu.tg, max: mu.maxUrl,", "maxLinked: !!mu.maxId, tg: mu.tg, max: mu.maxUrl,")
+if FAILS:
+    print('\n'.join(FAILS)); sys.exit('STOP: якоря не совпали, файл не изменён')
 open(p, 'w', encoding='utf-8').write(s)
 print('OK server.js patched')
