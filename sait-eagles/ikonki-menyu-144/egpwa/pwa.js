@@ -184,7 +184,10 @@ window.egOnbShow=function(){try{localStorage.removeItem('eg_onb_done');}catch(e)
 (function(){try{
 try{if(/[?&]ic=1/.test(location.search)&&/[?&]app=android/.test(location.search))sessionStorage.setItem('eg_ic','1');}catch(e){}
 function ok(){try{return sessionStorage.getItem('eg_ic')==='1'&&sessionStorage.getItem('eg_in_app')==='1';}catch(e){return false;}}
-if(!ok()||!/\/profile(\.html)?$/.test(location.pathname))return;
+/* iPhone/iPad в Safari (не из значка на экране Домой): тот же блок, но ссылки ведут на страницу-подсказку «Поделиться → На экран Домой» (egIco3, задание 144) */
+var IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)&&navigator.standalone!==true&&!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+if(!(ok()||IOS)||!/\/profile(\.html)?$/.test(location.pathname))return;
+function href(k){if(!IOS)return 'eagles://icons?s='+k;return k==='lure'?'https://lure.eaglesteam.ru/ios-lure.html':'/egpwa/ios-'+k+'.html';}
 var L=[['kontakty','Мои контакты'],['karty','Карты'],['lure','LURE'],['eyrie','EYRIE'],['obuchenie','Обучение']];
 function css(){if(document.getElementById('egIcoCss'))return;var s=document.createElement('style');s.id='egIcoCss';s.textContent=
 '#egIcoCard{margin-top:12px}#egIcoCard .it{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;color:inherit;padding:0;text-align:left;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}'+
@@ -203,7 +206,7 @@ function put(){
   var pb=document.getElementById('planBox');if(!pb||!pb.parentNode||!logged())return false;
   css();var c=document.createElement('div');c.id='egIcoCard';c.className='card';
   var h='<button type="button" class="it"><img class="m" src="/egpwa/icon-192.png" alt=""><span><b>Иконка на телефон</b><small>Добавь на рабочий стол нужный раздел: Контакты, Карты, LURE, EYRIE или Обучение</small></span><i class="ar">⌄</i></button><div class="ls">';
-  L.forEach(function(r){h+='<a href="eagles://icons?s='+r[0]+'"><img src="/egpwa/ic-'+r[0]+'.png" alt=""><b>'+r[1]+'</b><i>Добавить</i></a>';});
+  L.forEach(function(r){h+='<a href="'+href(r[0])+'"><img src="/egpwa/ic-'+r[0]+'.png" alt=""><b>'+r[1]+'</b><i>'+(IOS?'Как':'Добавить')+'</i></a>';});
   c.innerHTML=h+'</div>';
   c.querySelector('.it').onclick=function(){c.classList.toggle('open');};
   pb.parentNode.insertBefore(c,pb.nextSibling);return true;

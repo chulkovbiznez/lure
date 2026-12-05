@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>EYRIE</title>
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="EYRIE">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#070708">
+<link rel="apple-touch-icon" href="/egpwa/ic180-eyrie.png">
+<link rel="icon" type="image/png" href="/egpwa/ic180-eyrie.png">
+<script>
+/* ios-eyrie (05.12.2026, задание 144): значок раздела «EYRIE» для iPhone. Открыт без ?clip — показываем подсказку и ставим в адрес ?clip=1:
+   именно этот адрес iPhone запомнит на экране Домой. Запуск с экрана Домой (есть ?clip) сразу ведёт в раздел. */
+(function(){var T="/eyrie.html";
+if(/[?&]clip=1/.test(location.search)||navigator.standalone===true){location.replace(T);return;}
+try{history.replaceState(null,"",location.pathname+"?clip=1");}catch(e){}
+})();
+</script>
+<style>
+html,body{margin:0;background:#070708;color:#f3ead7;font-family:-apple-system,system-ui,"Segoe UI",sans-serif}
+.w{max-width:440px;margin:0 auto;padding:28px 22px calc(28px + env(safe-area-inset-bottom,0px));text-align:center}
+.ic{width:104px;height:104px;border-radius:24px;box-shadow:0 0 40px rgba(224,180,74,.3)}
+h1{margin:18px 0 6px;font-size:23px;color:#ffd23f}
+.s{color:#a59c8c;font-size:14.5px;line-height:1.45;margin:0 0 20px}
+ol{list-style:none;padding:0;margin:0;text-align:left;counter-reset:n}
+li{counter-increment:n;display:flex;gap:12px;align-items:flex-start;background:#14120d;border:1px solid rgba(224,180,74,.25);border-radius:16px;padding:13px 14px;margin-bottom:10px;font-size:15px;line-height:1.4}
+li:before{content:counter(n);flex:none;width:26px;height:26px;border-radius:50%;background:linear-gradient(180deg,#f7dc85,#c9971f);color:#1d1a14;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:14px}
+b{color:#ffd23f}
+.n{margin-top:14px;font-size:13px;color:#8f877a;line-height:1.45}
+a.b{display:inline-block;margin-top:18px;color:#a59c8c;font-size:14px}
+</style></head><body><div class="w">
+<img class="ic" src="/egpwa/ic180-eyrie.png" alt="">
+<h1>Иконка «EYRIE» на экран iPhone</h1>
+<p class="s">Три касания, и иконка раздела будет на рабочем столе.</p>
+<ol>
+<li><span>Нажми <b>«Поделиться»</b>: квадрат со стрелкой внизу экрана. В новых iPhone это три точки <b>···</b> рядом с адресной строкой, потом «Поделиться».</span></li>
+<li><span>Прокрути меню и выбери <b>«На экран «Домой»»</b>.</span></li>
+<li><span>Нажми <b>«Добавить»</b> в правом верхнем углу. Если спросит про веб-приложение, оставь включённым.</span></li>
+</ol>
+<p class="n">Возможно, с рабочего стола придётся войти в EAGLES ещё раз: iPhone может хранить вход отдельно от Safari.</p>
+<a class="b" href="/eyrie.html?x=1">Открыть раздел без иконки</a>
+</div></body></html>
