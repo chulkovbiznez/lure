@@ -7,7 +7,7 @@
 # Секреты (токен бота, секрет вебхука) нигде не печатаются.
 set -e
 MODE=${1:-prep}
-BR=claude/project-thread-sbpseo; R=https://raw.githubusercontent.com/chulkovbiznez/lure/$BR/sait-eagles/vhod-max
+BR=${BR:-claude/project-thread-sbpseo}; R=https://raw.githubusercontent.com/chulkovbiznez/lure/$BR/sait-eagles/vhod-max
 FID=d4e7hbmkhkj14dq3e8ip; OLD=d4e15nkod44fs1o0331e; B=app.eaglesteam.ru; FOLDER=b1gdk9v2q7ufbktofk7o
 URL="https://functions.yandexcloud.net/$FID"
 mkdir -p ~/kmax && cd ~/kmax
