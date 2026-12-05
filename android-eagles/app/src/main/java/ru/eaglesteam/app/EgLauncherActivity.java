@@ -86,18 +86,7 @@ public class EgLauncherActivity extends LauncherActivity {
                 if (nm != null) nm.cancel(in.getStringExtra("egCallTag"), in.getIntExtra("egCallId", 0));
             }
         } catch (Throwable ignored) { }
-        // 1.24: один раз после обновления — предложить иконки разделов на рабочий стол (только главная иконка EAGLES)
-        try {
-            Intent in0 = getIntent();
-            boolean plain = in0 == null || (Intent.ACTION_MAIN.equals(in0.getAction()) && !in0.hasExtra("egCallId"));
-            if (getClass() == EgLauncherActivity.class && plain && PinIconsActivity.shouldOffer(this)) {
-                super.onCreate(savedInstanceState);
-                startActivity(new Intent(this, PinIconsActivity.class));
-                overridePendingTransition(0, 0);
-                finish();
-                return;
-            }
-        } catch (Throwable ignored) { }
+        // 1.25: окна «положить 5 иконок» больше нет — иконки разделов добавляются из Профиля (eagles://icons?s=...)
         super.onCreate(savedInstanceState);
         if (isFinishing()) return;
         final Uri START = getLaunchingUrl();
