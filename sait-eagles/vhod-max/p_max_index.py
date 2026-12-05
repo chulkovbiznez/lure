@@ -24,8 +24,8 @@ rep("    // переменные функции, которые можно чи�
     "    // переменные функции, которые можно читать серверу (ключ ИИ для тренажёра)\n")
 
 # приём событий бота
-rep("  const { p, body, method } = parseParams(event);\n",
-    "  const parsed = parseParams(event);\n  const p = parsed.p, body = parsed.body; let method = parsed.method;\n"
+rep("  const { p, body, hd, method } = parseParams(event);\n",
+    "  const parsed = parseParams(event);\n  const p = parsed.p, body = parsed.body, hd = parsed.hd; let method = parsed.method;\n"
     "  delete p.trusted;   // «доверенность» выдаём только мы сами, ниже, и только при верном секрете МАКС\n"
     "  if (p.action === 'max_hook') {\n"
     "    const hd0 = {}; for (const k in (event.headers || {})) hd0[k.toLowerCase()] = event.headers[k];\n"
