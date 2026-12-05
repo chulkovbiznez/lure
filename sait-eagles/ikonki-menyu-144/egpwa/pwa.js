@@ -179,54 +179,35 @@ window.egOnbShow=function(){try{localStorage.removeItem('eg_onb_done');}catch(e)
 /* 27.11.2026 витрина до старта: гости и FREE только смотрят (eg-gost.js). В декабре убрать эту строку. */
 (function(){try{if(window.egGost||document.getElementById("egGostJs"))return;var s=document.createElement("script");s.id="egGostJs";s.src="/eg-gost.js?v=1";(document.head||document.documentElement).appendChild(s);}catch(e){}})();
 
-/* egIco1 (05.12.2026, задание 144): меню «Добавить иконку на телефон» в Профиле. Только в приложении Android версии 1.25+
-   (оно открывает профиль с &ic=1). На рабочем столе одна иконка EAGLES; нужный раздел человек добавляет сам: нажал → телефон спросил «Добавить?» → иконка на столе.
-   Ссылка eagles://icons?s=<раздел> открывает приложение, оно просит телефон закрепить иконку. В браузере и в старых версиях приложения — ничего не показывается. */
+/* egIco2 (05.12.2026, задание 144 v2): блок «Иконки на телефон» в самом Профиле, под картой «Мой PRO» (обычный блок в потоке страницы, не перекрывает нижнее меню).
+   Только в приложении Android 1.25+ (&ic=1). Нажал на раздел → eagles://icons?s=<раздел> → приложение просит телефон закрепить иконку. */
 (function(){try{
 try{if(/[?&]ic=1/.test(location.search)&&/[?&]app=android/.test(location.search))sessionStorage.setItem('eg_ic','1');}catch(e){}
 function ok(){try{return sessionStorage.getItem('eg_ic')==='1'&&sessionStorage.getItem('eg_in_app')==='1';}catch(e){return false;}}
 if(!ok()||!/\/profile(\.html)?$/.test(location.pathname))return;
 var L=[['kontakty','Мои контакты'],['karty','Карты'],['lure','LURE'],['eyrie','EYRIE'],['obuchenie','Обучение']];
-var SEEN='eg_ico_seen';
-function logged(){try{return (localStorage.getItem('eaglesfree_session')||'').length>20;}catch(e){return false;}}
-function seen(){try{return localStorage.getItem(SEEN)==='1';}catch(e){return false;}}
 function css(){if(document.getElementById('egIcoCss'))return;var s=document.createElement('style');s.id='egIcoCss';s.textContent=
-'#egIcoB{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:8500;display:flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:11px 18px;font:800 14px Montserrat,system-ui,sans-serif;color:#1d1a14;background:linear-gradient(180deg,#f7dc85,#c9971f);box-shadow:0 6px 22px rgba(224,180,74,.35);cursor:pointer;-webkit-tap-highlight-color:transparent}'+
-'#egIcoB.s{padding:0;width:46px;height:46px;justify-content:center;font-size:24px;left:auto;right:16px;transform:none;opacity:.92}'+
-'#egIcoB.s span{display:none}'+
-'#egIcoS{position:fixed;inset:0;z-index:8600;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .25s}'+
-'#egIcoS.on{opacity:1}'+
-'#egIcoS .p{width:100%;max-width:480px;background:#14120d;border:1px solid rgba(224,180,74,.35);border-bottom:0;border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px));color:#f3ead7;font-family:Montserrat,system-ui,sans-serif;transform:translateY(40px);transition:transform .3s}'+
-'#egIcoS.on .p{transform:none}'+
-'#egIcoS h3{margin:0 0 6px;font-size:18px;color:#ffd23f}#egIcoS .h{font-size:13px;color:#a59c8c;line-height:1.4;margin-bottom:12px}'+
-'#egIcoS a{display:flex;align-items:center;gap:14px;padding:10px 6px;border-top:1px solid rgba(255,255,255,.07);color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}'+
-'#egIcoS a img{width:48px;height:48px;border-radius:12px;flex:none}'+
-'#egIcoS a b{flex:1;font-size:16px}'+
-'#egIcoS a i{font-style:normal;font-weight:800;font-size:13px;color:#1d1a14;background:linear-gradient(180deg,#f7dc85,#c9971f);padding:8px 14px;border-radius:12px}'+
-'html.egd #egIcoB{left:auto;right:24px;transform:none}';
+'#egIcoCard{margin-top:12px}#egIcoCard .it{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;color:inherit;padding:0;text-align:left;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}'+
+'#egIcoCard .it img.m{width:44px;height:44px;border-radius:12px;flex:none}'+
+'#egIcoCard .it span{flex:1;min-width:0}#egIcoCard .it b{display:block;font-size:16px;color:#ffd23f}#egIcoCard .it small{display:block;font-size:12.5px;color:#a59c8c;margin-top:2px;line-height:1.35}'+
+'#egIcoCard .ar{flex:none;font-size:18px;color:#ffd23f;transition:transform .25s}#egIcoCard.open .ar{transform:rotate(180deg)}'+
+'#egIcoCard .ls{display:none;margin-top:10px}#egIcoCard.open .ls{display:block}'+
+'#egIcoCard .ls a{display:flex;align-items:center;gap:14px;padding:9px 2px;border-top:1px solid rgba(255,255,255,.07);color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}'+
+'#egIcoCard .ls a img{width:44px;height:44px;border-radius:12px;flex:none}'+
+'#egIcoCard .ls a b{flex:1;font-size:15.5px;font-weight:700}'+
+'#egIcoCard .ls a i{font-style:normal;font-weight:800;font-size:12.5px;color:#1d1a14;background:linear-gradient(180deg,#f7dc85,#c9971f);padding:8px 13px;border-radius:12px}';
 document.head.appendChild(s);}
-function close(){var s=document.getElementById('egIcoS');if(!s)return;s.classList.remove('on');setTimeout(function(){s.remove();},300);}
-function sheet(){
-  css();try{localStorage.setItem(SEEN,'1');}catch(e){}
-  var b=document.getElementById('egIcoB');if(b)b.classList.add('s');
-  if(document.getElementById('egIcoS'))return;
-  var s=document.createElement('div');s.id='egIcoS';
-  var h='<div class="p"><h3>Добавить иконку на телефон</h3><div class="h">Выбери раздел — телефон спросит «Добавить?», нажми «Добавить», и иконка появится на рабочем столе.</div>';
+function logged(){try{return (localStorage.getItem('eaglesfree_session')||'').length>20;}catch(e){return false;}}
+function put(){
+  if(document.getElementById('egIcoCard'))return true;
+  var pb=document.getElementById('planBox');if(!pb||!pb.parentNode||!logged())return false;
+  css();var c=document.createElement('div');c.id='egIcoCard';c.className='card';
+  var h='<button type="button" class="it"><img class="m" src="/egpwa/icon-192.png" alt=""><span><b>Иконка на телефон</b><small>Добавь на рабочий стол нужный раздел: Контакты, Карты, LURE, EYRIE или Обучение</small></span><i class="ar">⌄</i></button><div class="ls">';
   L.forEach(function(r){h+='<a href="eagles://icons?s='+r[0]+'"><img src="/egpwa/ic-'+r[0]+'.png" alt=""><b>'+r[1]+'</b><i>Добавить</i></a>';});
-  s.innerHTML=h+'</div>';
-  s.addEventListener('click',function(e){if(e.target===s)close();else if(e.target.closest&&e.target.closest('a'))setTimeout(close,400);});
-  document.body.appendChild(s);requestAnimationFrame(function(){requestAnimationFrame(function(){s.classList.add('on');});});
+  c.innerHTML=h+'</div>';
+  c.querySelector('.it').onclick=function(){c.classList.toggle('open');};
+  pb.parentNode.insertBefore(c,pb.nextSibling);return true;
 }
-function pinOk(){try{var id=localStorage.getItem('eaglesfree_id');if(id&&sessionStorage.getItem('eg_pin_ok')===id)return true;}catch(e){}
-  var t=document.querySelector('.pn-tp');return !t||t.offsetHeight===0;}
-function show(){
-  if(document.getElementById('egIcoB'))return true;
-  if(!logged()||!pinOk()||document.getElementById('egOnb'))return false;
-  css();var b=document.createElement('button');b.id='egIcoB';b.type='button';b.setAttribute('aria-label','Добавить иконку на телефон');
-  b.innerHTML='<b style="font-size:20px;line-height:1">＋</b><span>Иконка на телефон</span>';
-  if(seen())b.className='s';
-  b.onclick=sheet;document.body.appendChild(b);return true;
-}
-var n=0,t=setInterval(function(){if(show()||++n>120)clearInterval(t);},1500);
-window.egIcoShow=function(){try{localStorage.removeItem(SEEN);}catch(e){}var b=document.getElementById('egIcoB');if(b)b.remove();show();};
+var n=0,t=setInterval(function(){if(put()||++n>120)clearInterval(t);},1000);
+window.egIcoShow=function(){var c=document.getElementById('egIcoCard');if(c)c.remove();put();};
 }catch(e){}})();
