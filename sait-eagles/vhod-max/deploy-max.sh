@@ -15,7 +15,7 @@ if [ "$MODE" = prep ]; then
   CUR=$(yc serverless function version get-by-tag --function-id $FID --tag '$latest' --format json | jq -r .id)
   [ "$CUR" = "$OLD" ] || { echo "STOP: живая версия $CUR, а ждали $OLD"; exit 1; }
   PK=~/k499/pkg; [ -f $PK/server.js ] && [ -f $PK/index.js ] || { echo "STOP: нет $PK"; exit 1; }
-  for f in p_max_server.py p_max_index.py p_max_index_html.py p_max_docs.py p_max_lure_html.py; do curl -fsS "$R/$f?nc=$RANDOM" -o $f; done
+  for f in p_max_server.py p_max_index.py p_max_index_html.py p_max_docs.py p_max_lure_html.py eg-maxlink.js; do curl -fsS "$R/$f?nc=$RANDOM" -o $f; done
   rm -rf pkg && mkdir pkg && cp -r $PK/. pkg/
   python3 p_max_server.py pkg/server.js && python3 p_max_index.py pkg/index.js
   node --check pkg/server.js && node --check pkg/index.js && echo "синтаксис ok"
@@ -91,4 +91,15 @@ if [ "$MODE" = lure ]; then
   [ "$(curl -s "https://lure.eaglesteam.ru/?nc=$RANDOM" | md5sum | cut -c1-32)" = "$(md5sum < lure-do.html | cut -c1-32)" ] || { echo "STOP: LURE изменился после prep"; exit 1; }
   yc storage s3api put-object --bucket lure.eaglesteam.ru --key index.html --body lure-new.html --content-type 'text/html; charset=utf-8' --cache-control no-cache >/dev/null && echo "LURE index выложен"
   echo "ОТКАТ LURE: ~/kmax/lure-do.html залить в бакет lure.eaglesteam.ru как index.html" >> rollback.txt; exit 0
+fi
+if [ "$MODE" = link ]; then   # карточка «Привяжи МАКС» в Профиле для старых аккаунтов
+  [ -f eg-maxlink.js ] || { echo "STOP: сначала prep"; exit 1; }
+  curl -s "https://$B/egpwa/pwa.js?nc=$RANDOM" -o pwa-do.js
+  grep -q 'eg-maxlink' pwa-do.js && { echo "STOP: pwa.js уже содержит eg-maxlink"; exit 1; }
+  { cat pwa-do.js; printf "\n;(function(){var s=document.createElement('script');s.src='/egpwa/eg-maxlink.js?v=1';s.defer=true;document.head.appendChild(s)})();\n"; } > pwa-new.js
+  node --check pwa-new.js || { echo "STOP: pwa.js не разбирается"; exit 1; }
+  yc storage s3api put-object --bucket $B --key egpwa/eg-maxlink.js --body eg-maxlink.js --content-type 'application/javascript; charset=utf-8' --cache-control no-cache >/dev/null
+  yc storage s3api put-object --bucket $B --key egpwa/pwa.js --body pwa-new.js --content-type 'application/javascript; charset=utf-8' --cache-control no-cache >/dev/null
+  echo "ОТКАТ карточки: ~/kmax/pwa-do.js залить в бакет $B как egpwa/pwa.js" >> rollback.txt
+  [ "$(curl -s "https://$B/egpwa/pwa.js?nc=$RANDOM" | md5sum | cut -c1-32)" = "$(md5sum < pwa-new.js | cut -c1-32)" ] && echo "pwa.js выложен, md5 совпал" || echo MISMATCH; exit 0
 fi
