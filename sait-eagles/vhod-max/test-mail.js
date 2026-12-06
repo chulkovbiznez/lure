@@ -32,6 +32,9 @@ const call = q => { const r = ctx.doGet({ parameter: q }); return JSON.parse(r.s
 const sess = id => ctx.makeSession_(id);
 let fails = 0; const t = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
 const lastCode = () => (mails[mails.length-1].subject.match(/\d{6}/) || [])[0];
+// без контактов
+let r0 = call({ action: 'reg_request', first: 'Без', last: 'Контакта', email: 'nc@yandex.ru', consent: '1', ref: '11111' });
+t(r0.ok, 'reg_request без контактов проходит: ' + JSON.stringify(r0)); mails.length = 0; Object.keys(cache).filter(k => /^(M_)/.test(k)).forEach(k => delete cache[k]);
 // домены
 const ru = ctx.ruEmail_;
 t(ru('a@yandex.ru') && ru('a@ya.ru') && ru('A@Mail.RU') && ru('a@bk.ru') && ru('a@rambler.ru') && ru('a@firma.ru') && ru('a@xn--p1ai'.replace('@','@x.')), 'российские домены приняты');
