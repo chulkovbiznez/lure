@@ -34,7 +34,7 @@
     if(hasMax) h += '<div class="row">МАКС <span class="ok">✓ привязан</span></div>';
     else h += '<div class="row">Сейчас: почта <b>' + esc(ME.email) + '</b> ' + (ME.emailRu === false ? '<span class="warn">не российская</span>' : '<span class="ok">✓</span>') + '</div>';
     if(hasMax) h += '<div class="row">Почта для восстановления: ' + (hasMail ? '<b>' + esc(ME.email) + '</b> <span class="ok">✓</span>' : '<span class="warn">не добавлена</span>') + '</div>';
-    if(!hasMax && hasMail && ME.emailRu === false) h += '<div class="note">Почта не российская. Скоро вход будет только через МАКС или российскую почту. Перейди на МАКС или смени почту.</div>';
+    if(!hasMax && hasMail && ME.emailRu === false) h += '<div class="note">Почта не российская. Новые почты принимаем только российские: Яндекс, Mail, Рамблер, свой домен .ru. Можно сменить почту или перейти на МАКС.</div>';
     if(hasMax && !hasMail) h += '<p>Если потеряешь доступ к МАКС или забудешь ПИН, вернуть вход будет сложнее. Добавь почту на такой случай.</p>';
     if(!hasMax) h += '<p>После перехода на МАКС коды входа будут приходить в МАКС, а почта останется для восстановления (забыл ПИН и т.п.).</p>';
     h += '<div id="egMLact"></div><div class="st" id="egMLst"></div>';
