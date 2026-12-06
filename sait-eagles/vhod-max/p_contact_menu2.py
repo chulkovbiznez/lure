@@ -40,7 +40,7 @@ BLOCK = r'''<style id="contMenu">
   if(!tiles)return;
   function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
   var wrap=el('div','opCont');
-  var trig=el('button','opTrig','<svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12Z"/></svg><span class="opL">Как с тобой связаться?</span><span class="opN"></span>');trig.type='button';
+  var trig=el('button','opTrig','<svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12Z"/></svg><span class="opL">Один из контактов (обязательно)</span><span class="opN"></span>');trig.type='button';
   var menu=el('div','opMenu');
   [].forEach.call(tiles.children,function(b){
     var it=el('button','opItem',b.querySelector('i').outerHTML+'<span>'+b.querySelector('b').textContent+'</span>');it.type='button';
