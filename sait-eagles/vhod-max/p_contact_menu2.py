@@ -9,7 +9,7 @@ BLOCK = r'''<style id="contMenu">
 #reg .opCont{margin:4px 0 14px}
 #reg .opTrig{position:relative;display:block;width:100%;height:58px;margin:0;padding:20px 48px 4px 46px;border-radius:16px;border:1px solid var(--line);background:#141217;color:#f4f4f2;font:600 16px var(--f);text-align:left;cursor:pointer;transition:border-color .2s,box-shadow .2s}
 #reg .opTrig>svg{position:absolute;left:15px;top:18px;width:20px;height:20px;stroke:var(--gold2);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-#reg .opTrig .opL{position:absolute;left:46px;top:22px;font:500 12.5px var(--f);color:#6f6a64;white-space:nowrap;max-width:calc(100% - 86px);overflow:hidden;text-overflow:ellipsis;transition:all .18s;pointer-events:none}
+#reg .opTrig .opL{position:absolute;left:46px;top:22px;font:500 13px var(--f);color:#6f6a64;white-space:nowrap;max-width:calc(100% - 80px);overflow:hidden;text-overflow:ellipsis;transition:all .18s;pointer-events:none}
 #reg .opTrig.has .opL{top:8px;font-size:11px;font-weight:700;color:var(--gold2)}
 #reg .opTrig .opN{display:block;font:600 16px var(--f);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #reg .opTrig::before{content:"";position:absolute;right:18px;top:50%;width:8px;height:8px;margin-top:-6px;border-right:2px solid #ffd23f;border-bottom:2px solid #ffd23f;transform:rotate(45deg);transition:transform .2s}
@@ -40,7 +40,7 @@ BLOCK = r'''<style id="contMenu">
   if(!tiles)return;
   function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
   var wrap=el('div','opCont');
-  var trig=el('button','opTrig','<svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12Z"/></svg><span class="opL">Один из контактов (обязательно)</span><span class="opN"></span>');trig.type='button';
+  var trig=el('button','opTrig','<svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12Z"/></svg><span class="opL">Один контакт. Обязательно</span><span class="opN"></span>');trig.type='button';
   var menu=el('div','opMenu');
   [].forEach.call(tiles.children,function(b){
     var it=el('button','opItem',b.querySelector('i').outerHTML+'<span>'+b.querySelector('b').textContent+'</span>');it.type='button';
