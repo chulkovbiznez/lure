@@ -30,7 +30,7 @@ module.exports = function media(ctx) {
         tiers: [{ c: [], r: 13.5 }, { c: ['image_resolution=4K'], r: 18 }] },
       { k: 'gpt26', eta: 70, id: 'openai/gpt-image-2.6-flare', n: 'GPT Image 2.6', d: 'OpenAI · точно следует описанию', refs: 16,
         ar: ['auto', '1:1', '9:16', '16:9', '3:4', '4:3', '2:3', '3:2', '21:9'], q: ['medium', 'high'],
-        tok: true, est: { medium: 9, high: 30 } }
+        tok: true, est: { medium: 4, high: 9 } }
     ],
     video: [
       { k: 'veof', eta: 100, id: 'google/veo3_fast', n: 'Veo 3.1 Fast', d: 'Google · кино со звуком, быстро', refs: 3,
