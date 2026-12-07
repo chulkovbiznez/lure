@@ -59,12 +59,13 @@
     ['🔴 Сразу и навсегда сотрутся: имя, почта, МАКС, фото, контакты, ролики, карты, ключи входа.',
      '🔴 Начисления и оплаченные дни PRO не сохранятся. Нужен возврат за неиспользованные дни? Оформи его ДО удаления: после удаления мы не найдём твой платёж.',
      '🔴 Твоё место в команде останется пустым навсегда. Занять его снова нельзя, а вернуться можно только новым аккаунтом с нуля.',
+     '🔴 Всё, что есть в Копилке, и все деньги, накопленные за бинар и команду, сгорят. Выплат после удаления не будет. Если там есть деньги, сначала выведи их (вывод доступен только ИП и самозанятым).',
      '🔴 Записи об оплатах останутся без твоего имени (так требует закон о бухучёте).',
      'Код придёт тем же способом, каким ты входишь (почта или МАКС).'].forEach(function (t) { lst.appendChild(el('div', 'margin-bottom:4px', t)); });
     panel.appendChild(lst);
     var cbw = el('label', 'display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.4;margin-bottom:8px;font-weight:700');
     var cb = document.createElement('input'); cb.type = 'checkbox'; cb.style.cssText = 'margin-top:2px;width:20px;height:20px;flex:none';
-    cbw.appendChild(cb); cbw.appendChild(el('span', '', 'Я понимаю, что восстановить аккаунт и данные невозможно.')); panel.appendChild(cbw);
+    cbw.appendChild(cb); cbw.appendChild(el('span', '', 'Я удаляю аккаунт сам, добровольно, осознанно и в трезвом уме. Я понимаю, что восстановить аккаунт, данные, место в команде и все накопленные деньги (Копилка, бинар) будет невозможно.')); panel.appendChild(cbw);
     var codeBtn = btn('Отправить код'); codeBtn.disabled = true; codeBtn.style.opacity = '.5'; panel.appendChild(codeBtn);
     cb.onchange = function () { codeBtn.disabled = !cb.checked; codeBtn.style.opacity = cb.checked ? '1' : '.5'; };
     var step2 = el('div', 'display:none;margin-top:8px');
