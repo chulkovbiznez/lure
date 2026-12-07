@@ -40,7 +40,7 @@ module.exports = function media(ctx) {
         tiers: [{ c: ['resolution=720p'], r: 187.5 }, { c: ['resolution=1080p'], r: 197.5 }, { c: ['resolution=4k'], r: 277.5 }] },
       { k: 'sd25', eta: 240, id: 'bytedance/seedance-2-5', n: 'Seedance 2.5', d: 'ByteDance · новейшая, длинные ролики до 30 сек', refs: 2, rrefs: 30, vrefs: 10, vmax: 30, vsum: 30, arefs: 10,
         ar: ['9:16', '16:9', '1:1', '4:3', '3:4', '21:9'], dur: [5, 10, 15, 20, 30], res: ['480p', '720p'], audio: true, perSec: true, durStr: true,
-        tiers: [{ c: ['resolution=480p', 'has_video=false'], r: 18.9 }, { c: ['resolution=480p', 'has_video=true'], r: 137.07 }, { c: ['resolution=720p', 'has_video=false'], r: 42.525 }, { c: ['resolution=720p', 'has_video=true'], r: 306.38 }] },
+        tiers: [{ c: ['resolution=480p', 'has_video=false'], r: 18.9 }, { c: ['resolution=480p', 'has_video=true'], r: 12.75 }, { c: ['resolution=720p', 'has_video=false'], r: 42.525 }, { c: ['resolution=720p', 'has_video=true'], r: 28.5 }] },
       { k: 'sd2', eta: 180, id: 'bytedance/seedance-2', n: 'Seedance 2', d: 'ByteDance · живые движения людей', refs: 2, rrefs: 9, vrefs: 1, vmax: 15, arefs: 3,
         ar: ['9:16', '16:9', '1:1', '4:3', '3:4', '21:9'], dur: [5, 10, 15], res: ['480p', '720p', '1080p'], audio: true, perSec: true, durStr: true,
         tiers: [{ c: ['resolution=480p', 'has_video=false'], r: 12.825 }, { c: ['resolution=480p', 'has_video=true'], r: 15.39 }, { c: ['resolution=720p', 'has_video=false'], r: 27.675 }, { c: ['resolution=720p', 'has_video=true'], r: 33.75 }, { c: ['resolution=1080p', 'has_video=false'], r: 68.85 }, { c: ['resolution=1080p', 'has_video=true'], r: 83.7 }] },
