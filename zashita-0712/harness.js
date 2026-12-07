@@ -88,6 +88,7 @@ A.auditLog_(OWNER, 'adm_users', {});
 A.auditLog_(OWNER, 'adm_pro', { id: '11113', mode: 'month' });
 r = J(A.zashitaGet_('11112', 'adm_audit', {}));
 ok(!r.ok && r.error === 'not_owner', 'чужой не видит журнал');
+if (typeof ctx.pinOkHas_ === 'function') { r = J(A.zashitaGet_(OWNER, 'adm_audit', {})); ok(!r.ok && r.error === 'pin_needed', 'журнал без ПИНа не открывается (живой сервер)'); ctx.pinOkHas_ = function () { return true; }; }
 r = J(A.zashitaGet_(OWNER, 'adm_audit', {}));
 ok(r.ok && r.list.length === 2, 'в журнале 2 записи (чтение списка не пишется)');
 ok(r.list[0].action === 'adm_pro' && r.list[0].params.mode === 'month' && r.list[1].action === 'adm_freeze' && r.list[1].params.id === '11112', 'видно, что и над кем');
