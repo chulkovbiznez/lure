@@ -286,9 +286,6 @@ body[data-tab=img] #dNew2,body[data-tab=video] #dNew2,body[data-tab=sound] #dNew
 #vInfo{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:12px;margin:8px 2px}
 #vInfo.open{display:block}
 
-/* Вернулся в приложение: проверяем сессию и замок, чтобы не получить немой сбой при скачивании (07.12) */
-var visT=0;document.addEventListener('visibilitychange',function(){if(document.hidden||!ME||Date.now()-visT<3000)return;visT=Date.now();
-  get('/api/me').then(function(r){if(!r.ok){showLogin();return}if(r.locked)showPin('enter')}).catch(function(){})});
 /* НОВЫЙ ВХОД (09.11.2026): как окно ПИН, 6 ячеек, без кнопки «Войти» */
 #login .logo{position:relative;margin-bottom:6px}
 #login .logo::before{content:"";position:absolute;left:50%;top:50%;width:460px;height:460px;margin:-230px 0 0 -230px;border-radius:50%;background:radial-gradient(circle,rgba(255,176,46,.18),rgba(255,120,30,.05) 40%,rgba(0,0,0,0) 66%);pointer-events:none;animation:vhPulse 3.6s ease-in-out infinite}
@@ -607,6 +604,9 @@ function boot(){get('/api/me').then(function(r){if(!r.ok){showLogin();return}
   if(!r.locked){start(r.me);return}
   post('/api/pin/state').then(function(s){if(!s.ok){pinErr(s);showLogin();return}if(!s.has){showPin('set');return}
     if(r.locked)showPin('enter');else post('/api/lock').then(function(){showPin('enter')})}).catch(showLogin)}).catch(showLogin)}
+/* Вернулся в приложение: проверяем сессию и замок (07.12) */
+var visT=0;document.addEventListener('visibilitychange',function(){if(document.hidden||!ME||Date.now()-visT<3000)return;visT=Date.now();
+  get('/api/me').then(function(r){if(!r.ok){showLogin();return}if(r.locked)showPin('enter')}).catch(function(){})});
 /* НОВЫЙ ВХОД (09.11.2026): кнопки «Войти» нет — 6 цифр, и проверка идёт сама. Вставка целиком из письма
    («EAGLES: код для входа 123456») — берём цифры, последние 6. Обрыв связи — тихий повтор 1 раз. */
 var lLog='',lBusy=0,lLockT=0,lResAt=0,lResT=0,VH0='Вставь или впиши код. Вход откроется сам.';
