@@ -664,6 +664,7 @@ html.ktn .list-row .ci-ics{gap:4px !important}
 html.ktn .list-row .list-name{font-size:15.5px !important}
 html.ktn .list-row .list-meta{font-size:12.5px !important}
 </style>
+<style id="dotfix">html.ktn .list-row .bar::after{right:-5px !important;bottom:-3px !important;width:10px !important;height:10px !important}</style>
 </head><body>
 <div class="zgr" id="boot" role="status" aria-label="Загрузка"><div class="zgr-glw"></div><div class="zgr-lg"></div><div class="zgr-bar"><i></i></div><div class="zgr-t" hidden></div></div><script>/* egZ113 */(function(){var Z=document.getElementById('boot');if(!Z)return;var K='egz113:'+location.pathname,first=1;try{first=!sessionStorage.getItem(K);sessionStorage.setItem(K,'1')}catch(e){}if(!first){Z.parentNode.removeChild(Z);window.zgrShow=window.zgrDone=function(){};return}var B=Z.querySelector('.zgr-bar i'),p=6,t=0,fin=0;function tick(){if(fin)return;p+=(92-p)*(p<60?.16:.07);B.style.width=p+'%'}window.zgrShow=function(){if(!Z.hidden&&t)return;fin=0;Z.classList.remove('zgr-out');Z.hidden=false;if(!t){tick();t=setInterval(tick,260);clearTimeout(Z._w);Z._w=setTimeout(function(){if(!fin&&!Z.hidden){var x=Z.querySelector('.zgr-t');x.innerHTML='Загрузка идёт дольше обычного. <a href=>Обновить</a>';x.hidden=false}},15000)}};window.zgrDone=function(){if(Z.hidden||fin)return;fin=1;clearInterval(t);t=0;B.style.width='100%';setTimeout(function(){Z.classList.add('zgr-out');setTimeout(function(){Z.hidden=true;Z.classList.remove('zgr-out')},460)},380)};Z.hidden=true;zgrShow();var t0=Date.now();function end(){setTimeout(zgrDone,Math.max(0,700-(Date.now()-t0)))}if(document.readyState==='complete')end();else addEventListener('load',end);setTimeout(zgrDone,6000)})();</script>
 
@@ -2459,7 +2460,7 @@ function showLinkSheet(cid, name, code){
     else return String(v || '').trim();
     return '+7 ' + d.slice(1, 4) + ' ' + d.slice(4, 7) + '-' + d.slice(7, 9) + '-' + d.slice(9);
   };
-  function phoneD(v){ var d = digits(v); if(d.length === 11 && d[0] === '8') d = '7' + d.slice(1); if(d.length === 10 && d[0] === '9') d = '7' + d; return d.length >= 10 ? d : ''; }
+  function phoneD(v){ var d = digits(v); if(d.length === 11 && d[0] === '8') d = '7' + d.slice(1); if(d.length === 10 && d[0] === '9') d = '7' + d; return d.length >= 5 ? d : ''; }
   function links(c){
     var o = [];
     var p = phoneD(c.phone);

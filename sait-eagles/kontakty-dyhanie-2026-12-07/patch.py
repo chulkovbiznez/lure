@@ -9,6 +9,7 @@ def rep(a,b,cnt=1):
     global t
     assert t.count(a)==cnt,(a[:60],t.count(a))
     t=t.replace(a,b)
+rep("return d.length >= 10 ? d : ''; }","return d.length >= 5 ? d : ''; }")
 # sort
 rep("else docs.sort((a,b)=> (low(a.data) - low(b.data)) || ((b.data.updatedAt||0) - (a.data.updatedAt||0)));",
 """else {
@@ -44,6 +45,7 @@ js=js.replace("</script>","""
 </script>""",1) if False else js
 js=js.replace("<script id=\"photo-js\">\n(function(){","<script id=\"photo-js\">\n(function(){\n function paintPhotos(){try{var st=loadStore();document.querySelectorAll('#listZone .list-row[data-id]').forEach(function(row){var b=row.querySelector('.bar');if(!b)return;var c=st.candidates[row.getAttribute('data-id')]||{};if(c.photo){if(b.getAttribute('data-ph')!==String(c.photo.length)){b.style.setProperty('--ph','url(\"'+c.photo+'\")');b.setAttribute('data-ph',String(c.photo.length));}b.classList.add('has-photo');}else if(b.classList.contains('has-photo')){b.classList.remove('has-photo');b.removeAttribute('data-ph');b.style.removeProperty('--ph');}});}catch(e){}}\n function initPaint(){var z=document.getElementById('listZone');if(!z){setTimeout(initPaint,300);return;}new MutationObserver(paintPhotos).observe(z,{childList:true,subtree:true});paintPhotos();}\n initPaint();")
 assert 'paintPhotos' in js
+css+='<style id="dotfix">html.ktn .list-row .bar::after{right:-5px !important;bottom:-3px !important;width:10px !important;height:10px !important}</style>\n'
 rep("</head>",css+"</head>")
 rep("<script src=\"/eye.js?v=2\" defer></script></body>",js+"<script src=\"/eye.js?v=2\" defer></script></body>")
 open(dst,'w',encoding='utf-8').write(t)
