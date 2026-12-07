@@ -578,6 +578,9 @@ html.ktn .filter-row{margin:0 0 6px !important}
 html.ktn .filter-btn{height:30px !important;padding:0 12px !important;font-size:13px !important}
 </style>
 <style id="fa-css">
+.fa-bar{display:none !important}
+.acc-sum .sm-ico{cursor:pointer}
+
 .acc .row2{display:flex !important;flex-direction:column !important;gap:0 !important}
 .acc .row2>.field{width:100% !important;max-width:100% !important;flex:none !important}
 .acc .row2 .linked-field{width:100%}
@@ -2659,7 +2662,7 @@ function showLinkSheet(cid, name, code){
   var STN={not_watched:'Не посмотрел',watched:'Посмотрел',thinking:'Думает',interested:'Интересно',wants_start:'Хочет начать',became_partner:'Стал партнёром',refused:'Отказ'};
   var defs=[
    {t:'Связь',open:isNew,els:[].slice.call(card.querySelectorAll('.row2')).concat([$('.link-hint'),$('#f_maxPasted')]),
-    html:1,sum:function(){var K={f_phone:'ph',f_whatsapp:'wa',f_telegram:'tg',f_max:'mx'};var n=Object.keys(K).filter(function(i){return val(i)});return n.length?'<span class="sm-ics">'+n.map(function(i){return '<span class="ci-ico sm-ico '+K[i]+'">'+((window.egIC||{})[K[i]]||'')+'</span>'}).join('')+'</span>':'не заполнено'}},
+    html:1,sum:function(){var K={f_phone:'ph',f_whatsapp:'wa',f_telegram:'tg',f_max:'mx'};var n=Object.keys(K).filter(function(i){return val(i)});return n.length?'<span class="sm-ics">'+n.map(function(i){var lk=find(zone,K[i]);return '<span class="ci-ico sm-ico '+K[i]+'" data-h="'+(lk?String(lk[1]).replace(/"/g,'&quot;'):'')+'">'+((window.egIC||{})[K[i]]||'')+'</span>'}).join('')+'</span>':'не заполнено'}},
    {t:'Действия',els:[fld('.chk-group')],
     sum:function(){var a=[].map.call(card.querySelectorAll('.chk.active'),function(c){return c.textContent.trim()});return a.length?a.join(' · '):'не отмечено'}},
    {t:'Реакция и мнение',els:[fld('#f_reaction'),fld('#f_opinion')],
@@ -2679,7 +2682,7 @@ function showLinkSheet(cid, name, code){
    if(!anchor){els[0].parentNode.insertBefore(acc,els[0]);anchor=acc;}else{anchor.parentNode.insertBefore(acc,anchor.nextSibling);anchor=acc;}
    els.forEach(function(x){pad.appendChild(x)});
    var sm=acc.querySelector('.acc-sum');function upd(){var v=d.sum();if(d.html)sm.innerHTML=v;else sm.textContent=v}upd();
-   acc.querySelector('.acc-h').onclick=function(){acc.classList.toggle('open')};
+   acc.querySelector('.acc-h').onclick=function(e){var ic=e&&e.target&&e.target.closest&&e.target.closest('.sm-ico');if(ic&&ic.getAttribute('data-h')){e.stopPropagation();var h=ic.getAttribute('data-h');if(h.indexOf('tel:')===0)location.href=h;else window.open(h,'_blank','noopener');return;}acc.classList.toggle('open')};
    zone.addEventListener('input',upd);zone.addEventListener('click',function(){setTimeout(upd,30)});
   });
  }
