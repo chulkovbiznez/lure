@@ -12,19 +12,12 @@ if 'zashitaGet_' in code:
 for need in ('function pinRec_(', 'function pinRecPut_(', 'function pinAction_(', 'CODE_MINUTES', 'function sessionsSheet_(', 'function vlinksSheet_('):
     if need not in code:
         sys.exit('ОТКАЗ: в server.js нет «%s», блок рассчитан на другую версию' % need)
-OLD = """  if (String(action || '').indexOf('adm_') === 0) {
-    if (me !== OWNER_ID) return jsonOut_({ ok: false, error: 'not_owner' });
-    return admin_(action, p);
-  }"""
-NEW = """  var zr_ = zashitaGet_(me, action, p); if (zr_) return zr_;
-  if (String(action || '').indexOf('adm_') === 0) {
-    if (me !== OWNER_ID) return jsonOut_({ ok: false, error: 'not_owner' });
-    auditLog_(me, action, p);
-    return admin_(action, p);
-  }"""
-n = code.count(OLD)
-if n != 1:
-    sys.exit('ОТКАЗ: фрагмент диспетчера найден %d раз (нужно ровно 1). Файл отличается от ожидаемого, правка вручную.' % n)
-out = code.replace(OLD, NEW) + '\n' + blk
+A1 = "  if (String(action || '').indexOf('adm_') === 0) {\n    if (me !== OWNER_ID) return jsonOut_({ ok: false, error: 'not_owner' });\n"
+A2 = "    return admin_(action, p);\n  }"
+if code.count(A1) != 1 or code.count(A2) != 1:
+    sys.exit('ОТКАЗ: фрагмент диспетчера найден %d/%d раз (нужно ровно 1/1). Файл отличается от ожидаемого, правка вручную.' % (code.count(A1), code.count(A2)))
+code = code.replace(A1, "  var zr_ = zashitaGet_(me, action, p); if (zr_) return zr_;\n" + A1)
+code = code.replace(A2, "    auditLog_(me, action, p);\n" + A2)
+out = code + '\n' + blk
 open(dst, 'w', encoding='utf-8').write(out)
 print('готово:', dst, hashlib.md5(out.encode('utf-8')).hexdigest())

@@ -122,6 +122,7 @@ function zashitaGet_(me, action, p) {
   if (action === 'acc_del_do') return accDelDo_(me, p);
   if (action === 'adm_audit') {
     if (me !== OWNER_ID) return jsonOut_({ ok: false, error: 'not_owner' });
+    if (typeof pinOkHas_ === 'function' && !pinOkHas_(p, me)) return jsonOut_({ ok: false, error: 'pin_needed' });
     return admAudit_();
   }
   return null;
