@@ -236,7 +236,8 @@ async function api(req, res, url) {
 
   // ----- ПИН: один на весь EAGLES, проверяет сервер EAGLES по ключу входа -----
   const endSess = () => { delete db.sessions[tok]; save(); return send(res, 200, { ok: false, error: 'auth' }, { 'Set-Cookie': 'lure_s=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax' }); };
-  const locked = !S.ul || Date.now() - S.ul > LOCK_MIN * 60000;
+  const mskDay = t => Math.floor((t + 3 * 3600000) / 86400000);
+  const locked = !S.pd || S.pd !== mskDay(Date.now());  // ПИН раз в сутки: в 00:00 по Москве замок закрывается (Андрей 07.12)
   if (p.startsWith('/api/pin/') && m === 'POST') {
     if (!S.es) return endSess();
     const b = await readBody(req), pin = String(b.pin || '').replace(/\D/g, '');
@@ -245,10 +246,10 @@ async function api(req, res, url) {
     // задать ПИН можно и при закрытом LURE: если ПИН уже есть, EAGLES ответит pin_exists и не перезапишет
     const r = await eagles(Object.assign({ action: a[0], sess: S.es }, a[1] || {}));
     if (r.error === 'auth') return endSess();
-    if (r.ok && (p === '/api/pin/check' || p === '/api/pin/rec_verify' || p === '/api/pin/set')) { S.ul = Date.now(); save(); }
+    if (r.ok && (p === '/api/pin/check' || p === '/api/pin/rec_verify' || p === '/api/pin/set')) { S.ul = Date.now(); S.pd = mskDay(Date.now()); save(); }
     return send(res, 200, { ok: !!r.ok, error: r.error, left: r.left, has: r.has, blocked: r.blocked, recLeft: r.recLeft, emailHint: r.emailHint });
   }
-  if (p === '/api/lock' && m === 'POST') { S.ul = 0; save(); return send(res, 200, { ok: true }); }
+  if (p === '/api/lock' && m === 'POST') { S.ul = 0; S.pd = 0; save(); return send(res, 200, { ok: true }); }
   if (locked) return send(res, 200, p === '/api/me' ? { ok: true, locked: true, me: { id: u.id, name: u.name } } : { ok: false, error: 'pin_locked' });
   if (Date.now() - S.ul > 60000) { S.ul = Date.now(); save(); }
 

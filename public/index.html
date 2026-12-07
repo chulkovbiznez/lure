@@ -286,6 +286,9 @@ body[data-tab=img] #dNew2,body[data-tab=video] #dNew2,body[data-tab=sound] #dNew
 #vInfo{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:12px;margin:8px 2px}
 #vInfo.open{display:block}
 
+/* Вернулся в приложение: проверяем сессию и замок, чтобы не получить немой сбой при скачивании (07.12) */
+var visT=0;document.addEventListener('visibilitychange',function(){if(document.hidden||!ME||Date.now()-visT<3000)return;visT=Date.now();
+  get('/api/me').then(function(r){if(!r.ok){showLogin();return}if(r.locked)showPin('enter')}).catch(function(){})});
 /* НОВЫЙ ВХОД (09.11.2026): как окно ПИН, 6 ячеек, без кнопки «Войти» */
 #login .logo{position:relative;margin-bottom:6px}
 #login .logo::before{content:"";position:absolute;left:50%;top:50%;width:460px;height:460px;margin:-230px 0 0 -230px;border-radius:50%;background:radial-gradient(circle,rgba(255,176,46,.18),rgba(255,120,30,.05) 40%,rgba(0,0,0,0) 66%);pointer-events:none;animation:vhPulse 3.6s ease-in-out infinite}
@@ -601,7 +604,7 @@ function usePF(){if(!PF||!ME||!ME.access)return;var t=PF;PF=null;try{sessionStor
   toast(PFM?'Промпт уже вставлен, модель и формат выбраны. Впиши свою надпись в первой строке, прикрепи картинку и нажми «Создать картинку»':'Промпт готов. Выбери модель и нажми «Создать картинку»')}
 function afterLogin(m){sss(1);post('/api/pin/state').then(function(s){if(s.ok&&!s.has)showPin('set');else start(m)}).catch(function(){start(m)})}
 function boot(){get('/api/me').then(function(r){if(!r.ok){showLogin();return}
-  if(!r.locked&&ssg()){start(r.me);return}
+  if(!r.locked){start(r.me);return}
   post('/api/pin/state').then(function(s){if(!s.ok){pinErr(s);showLogin();return}if(!s.has){showPin('set');return}
     if(r.locked)showPin('enter');else post('/api/lock').then(function(){showPin('enter')})}).catch(showLogin)}).catch(showLogin)}
 /* НОВЫЙ ВХОД (09.11.2026): кнопки «Войти» нет — 6 цифр, и проверка идёт сама. Вставка целиком из письма
@@ -821,8 +824,9 @@ function vClose(){$('viewer').hidden=true;$('vMedia').innerHTML=''}
 $('vClose').onclick=vClose;$('vInfo').onclick=function(){this.classList.toggle('open')};$('viewer').onclick=function(e){if(e.target===this)vClose()};
 $('vDel').onclick=function(){if(!VX||!confirm('Удалить из галереи?'))return;var id=VX.id;['img','video','sound'].forEach(function(t){GAL[t]=GAL[t].filter(function(x){return x.id!==id});drawGal(t)});post('/api/media/delete',{id:id}).catch(function(){});vClose()};
 // «Скачать»: качаем файл прямо на месте, без перехода во вкладку с картинкой (Андрей 09.11). Если не вышло — открываем как раньше.
+function dlFetch(u){return fetch(u,{cache:'no-store'}).catch(function(){return new Promise(function(ok){setTimeout(ok,700)}).then(function(){return fetch(u+(u.indexOf('?')<0?'?':'&')+'r='+Date.now(),{cache:'no-store'})})})}
 $('vDl').onclick=function(e){if(!VX||!VX.url)return;e.preventDefault();var u=VX.url,b=this,bt=b.textContent;b.textContent='Скачиваю…';
-  fetch(u).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(bl){var ext=(bl.type.split('/')[1]||(VX.kind==='img'?'png':'mp4')).replace('jpeg','jpg').replace('quicktime','mov').replace('mpeg','mp3').split(';')[0];
+  dlFetch(u).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(bl){var ext=(bl.type.split('/')[1]||(VX.kind==='img'?'png':'mp4')).replace('jpeg','jpg').replace('quicktime','mov').replace('mpeg','mp3').split(';')[0];
     var o=URL.createObjectURL(bl),a=document.createElement('a');a.href=o;a.download='LURE-'+(VX.id||Date.now())+'.'+ext;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(o)},60000);
     b.textContent=bt;toast('Скачано ✓ Файл в «Загрузках»')}).catch(function(){b.textContent=bt;window.open(u,'_blank','noopener')})};
 function toRef(t){if(!VX)return;var u=VX.url;vClose();fetch(u).then(function(r){return r.blob()}).then(shrink).then(function(s){if(curTab()!==t)go(t);loadCat(function(){var m=mModel(t);if(m&&REFS[t].length<m.refs){REFS[t].push(s);drawRefs(t);toast(t==='video'?'Картинка добавлена в видео как кадр':'Добавлено в референсы')}else toast('У этой модели больше фото не добавить')})}).catch(function(){toast('Не получилось взять фото')})}
