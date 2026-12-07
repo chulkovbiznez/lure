@@ -2669,6 +2669,7 @@ function showLinkSheet(cid, name, code){
    {t:'Заметки',els:[fld('#f_notes')],
     sum:function(){var n=val('f_notes');return n?n.slice(0,100):'пусто'}}
   ];
+  defs.splice(1,0,defs.splice(2,1)[0]);
   var anchor=null;
   defs.forEach(function(d){
    var els=d.els.filter(Boolean);if(!els.length)return;
