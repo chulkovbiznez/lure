@@ -644,6 +644,8 @@ html.ktn .list-row .bar.has-photo b{opacity:0 !important}
 .list-item.open-card #f_confirmDelete .btn-cancel,.list-item.open-card #f_confirmDelete .btn-delete{flex:1 1 40% !important;width:auto}
 .list-item.open-card.closing::before{animation:mdBgOut .22s ease both}
 .list-item.open-card.closing .expand-body{animation:mdOut .22s ease both}
+.md-xw{position:sticky;top:0;height:0;z-index:6;overflow:visible}
+.md-x{position:absolute;right:-4px;top:-6px;width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,210,63,.55);background:#14100b;color:#ffd23f;font:700 18px/1 sans-serif;display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.6)}
 @keyframes mdBg{from{opacity:0}to{opacity:1}}
 @keyframes mdBgOut{from{opacity:1}to{opacity:0}}
 @keyframes mdIn{from{opacity:0;transform:translateY(-46%) scale(.9)}to{opacity:1;transform:translateY(-50%) scale(1)}}
@@ -2712,9 +2714,12 @@ function showLinkSheet(cid, name, code){
 <script id="modal-js">
 (function(){
  function closeIt(li,btn){if(li.classList.contains('closing'))return;li.classList.add('closing');setTimeout(function(){btn.click();},220);}
+ function addX(){document.querySelectorAll('.list-item.open-card .expand-body').forEach(function(b){if(b.querySelector('.md-xw'))return;var w=document.createElement('div');w.className='md-xw';w.innerHTML='<button type="button" class="md-x" aria-label="Закрыть">✕</button>';b.insertBefore(w,b.firstChild);});}
+ new MutationObserver(addX).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});addX();
  document.addEventListener('click',function(e){
   var li=e.target.closest&&e.target.closest('.list-item.open-card');if(!li)return;
   var btn=li.querySelector('.collapse-btn');if(!btn)return;
+  if(e.target.closest('.md-x')){e.stopPropagation();e.preventDefault();closeIt(li,btn);return;}
   if(e.target===li){e.stopPropagation();e.preventDefault();closeIt(li,btn);return;}
   var cb=e.target.closest('.collapse-btn');
   if(cb&&!e._mdPass&&!li.classList.contains('closing')){e.stopPropagation();e.preventDefault();li.classList.add('closing');setTimeout(function(){var ev=new MouseEvent('click',{bubbles:true,cancelable:true});ev._mdPass=true;cb.dispatchEvent(ev);},220);}
