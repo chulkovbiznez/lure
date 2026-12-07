@@ -16,16 +16,18 @@ rep("else docs.sort((a,b)=> (low(a.data) - low(b.data)) || ((b.data.updatedAt||0
     docs.sort((a,b)=> (urg(a.data) - urg(b.data)) || (urg(a.data)===0 ? (touchISO(a.data.nextTouch) < touchISO(b.data.nextTouch) ? -1 : 1) : 0) || (low(a.data) - low(b.data)) || ((b.data.updatedAt||0) - (a.data.updatedAt||0)));
   }""")
 rep("(roRow ? ' ro' : '');\n    const isOpen","(roRow ? ' ro' : '') + ((data.status !== 'refused' && (dueOf(data)==='today'||dueOf(data)==='overdue')) ? ' urgent' : '');\n    const isOpen")
-rep("window.egContactIcons = function(c){\n    return links(c || {}).map(function(l){","window.egLinksFor = links;\n  window.egContactIcons = function(c, only){\n    return links(c || {}).filter(function(l){ return !only || only.indexOf(l[0]) > -1; }).map(function(l){")
+rep("window.egContactIcons = function(c){\n    return links(c || {}).map(function(l){","window.egLinksFor = links; window.egIC = IC;\n  window.egContactIcons = function(c, only){\n    return links(c || {}).filter(function(l){ return !only || only.indexOf(l[0]) > -1; }).map(function(l){")
 rep("${data.status==='became_partner' && window.egContactIcons ? '<div class=\"ci-ics\">'+egContactIcons(data)+'</div>' : ''}",
 "${window.egContactIcons ? '<div class=\"ci-ics\" data-n=\"'+egLinksFor(data).length+'\">'+egContactIcons(data)+'</div>' : ''}")
+rep('<div class="list-vmeta" data-vcid="${id}"></div>','<div class="list-vmeta" data-vcid="${id}"></div>\n          ${window.egRowExtra ? egRowExtra(data) : \'\'}')
+rep("const isOpen = expandedId === id;","const isOpen = expandedId === id;\n    if(isOpen) item.classList.add('open-card');")
 a="renderForm(item.querySelector('.form-holder'), data, false, id);"
 rep(a,a+"\n      if(window.egFieldActions) egFieldActions(item.querySelector('.form-holder'), data);")
 a="renderForm(formZone, emptyCandidate(), true, null);"
 rep(a,a+"\n    if(window.egFieldActions) egFieldActions(formZone);")
-rep("      nextTouch: get('f_next'), notes: get('f_notes'),\n      updatedAt: Date.now()\n    };","      nextTouch: get('f_next'), notes: get('f_notes'),\n      photo: (zone._photo !== undefined ? zone._photo : ((candidate && candidate.photo) || '')),\n      updatedAt: Date.now()\n    };")
-css=''.join(block('style',i)+'\n' for i in ['urgent-breath','compact','fa-css','photo-css'])
-js=block('script','field-actions')+'\n'+block('script','photo-js')+'\n'
+rep("      nextTouch: get('f_next'), notes: get('f_notes'),\n      updatedAt: Date.now()\n    };","      nextTouch: get('f_next'), notes: get('f_notes'),\n      acts: (window.egCollectActs ? egCollectActs(zone) : ((candidate && candidate.acts) || {})),\n      photo: (zone._photo !== undefined ? zone._photo : ((candidate && candidate.photo) || '')),\n      updatedAt: Date.now()\n    };")
+css=''.join(block('style',i)+'\n' for i in ['urgent-breath','compact','fa-css','photo-css','modal-css','rowx-css'])
+js=block('script','field-actions')+'\n'+block('script','photo-js')+'\n'+block('script','modal-js')+'\n'+block('script','rowx-js')+'\n'
 # text changes for photo
 js=js.replace('<div class="ph-note">Можно скриншот аватарки из МАКС</div>','')
 js=js.replace("cur?'Заменить фото':'Загрузить фото'","cur?'Заменить фото':'Добавить фото кандидата'")
