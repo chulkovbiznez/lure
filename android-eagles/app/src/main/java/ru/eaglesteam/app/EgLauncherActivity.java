@@ -76,14 +76,14 @@ public class EgLauncherActivity extends LauncherActivity {
     /** All old and new shortcuts carry a target URL before the browser helper sees the intent.
      * With no data, androidbrowserhelper deliberately ignores subsequent launcher taps. */
     static String defaultRoute(String activityName) {
-        final String suffix = "?app=android&ac=28&ic=1";
+        final String suffix = "?app=android&ac=29&ic=1";
         switch (activityName) {
             case "RazdelKontaktyActivity": return "https://eaglesteam.ru/contacts.html" + suffix;
             case "RazdelKartyActivity": return "https://eaglesteam.ru/karty.html" + suffix;
             case "RazdelLureActivity": return "https://lure.eaglesteam.ru/" + suffix;
             case "RazdelEyrieActivity": return "https://eaglesteam.ru/eyrie.html" + suffix;
             case "RazdelObuchenieActivity": return "https://eaglesteam.ru/obuchenie.html" + suffix;
-            default: return "https://eaglesteam.ru/profile.html?app=android&v=23&ac=28&ic=1";
+            default: return "https://eaglesteam.ru/profile.html?app=android&v=23&ac=29&ic=1";
         }
     }
 
@@ -100,7 +100,7 @@ public class EgLauncherActivity extends LauncherActivity {
         try {
             Intent in = getIntent();
             AlarmService.stop(this); AlarmSched.clearAll(this);   // 1.21: будильник снят — при каждом запуске гасим и стираем всё
-            try { android.app.NotificationManager nm0 = (android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE); if (nm0 != null) nm0.cancelAll(); } catch (Exception eC) {}   // 1.22: старые уведомления из шторки убираем
+            // Chat notifications remain until the user opens the conversation or dismisses them.   // 1.22: старые уведомления из шторки убираем
 
             if (in != null && in.hasExtra("egCallId")) {
                 android.app.NotificationManager nm = (android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE);

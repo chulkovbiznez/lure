@@ -25,80 +25,37 @@ public class EgDelegationService extends DelegationService {
 
   @Override
   public boolean onNotifyNotificationWithChannel(String platformTag, int platformId, Notification notification, String channelName) {
-    if (true) return true;   // 1.22 (задание 143): пуш-уведомлений нет совсем (Андрей: «только внутри приложения»). Старый код: android-eagles/push-potom/
+    // EAGLES 1.27: only opt-in EYE chat messages, not calls, reminders, or partner events.
+    if (notification == null || notification.extras == null) return true;
+    CharSequence title = notification.extras.getCharSequence(Notification.EXTRA_TITLE);
+    if (title == null || !title.toString().startsWith("EYE · Новое сообщение")) return true;
     NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-    if (Build.VERSION.SDK_INT >= 26 && nm != null) {
-      try {
-        CharSequence t = notification.extras != null ? notification.extras.getCharSequence(Notification.EXTRA_TITLE) : null;
-        if (t != null && t.toString().startsWith("📞") && nm.areNotificationsEnabled()) {
-          return postCall(nm, platformTag, platformId, notification);
+    if (nm == null || !nm.areNotificationsEnabled()) return true;
+    try {
+      Notification.Builder b = Notification.Builder.recoverBuilder(this, notification);
+      if (Build.VERSION.SDK_INT >= 26) {
+        final String id = "eye_messages_v3";
+        if (nm.getNotificationChannel(id) == null) {
+          NotificationChannel channel = new NotificationChannel(id, "Новые сообщения EYE", NotificationManager.IMPORTANCE_HIGH);
+          channel.setDescription("Сообщения личных чатов EYE");
+          channel.enableVibration(true);
+          channel.setVibrationPattern(new long[]{0, 180, 90, 180});
+          channel.setSound(android.provider.Settings.System.DEFAULT_NOTIFICATION_URI,
+            new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).build());
+          channel.setShowBadge(true);
+          channel.setLockscreenVisibility(Notification.VISIBILITY_PRIVATE);
+          nm.createNotificationChannel(channel);
         }
-        boolean isRem = (t != null && t.toString().contains("⏰")) || (platformTag != null && platformTag.contains("rem-"));   // 1.17: и по tag rem-…
-        if (isRem && nm.areNotificationsEnabled()) {
-          // 1.18: настоящий будильник — служба играет звук по кругу, плашка висит до «Выключить»
-          if (true) return true;   // 1.21: будильник снят — уведомления будильника не показываем
-          // 1.19: страница уже отдала будильники телефону — пуш сервера только запасной, не звеним второй раз
-          if (AlarmSched.localMode(this) || AlarmService.running || AlarmSched.firedRecently(this)) return true;
-          if (AlarmService.fire(this, t, notification.extras.getCharSequence(Notification.EXTRA_TEXT), notification)) return true;
-          // не получилось запустить службу — как в 1.17: звенящее уведомление
-          if (nm.getNotificationChannel(REM_CH) == null) {
-            try { nm.deleteNotificationChannel("eagles_rem_v1"); } catch (Exception ignored) { }
-            NotificationChannel ch = new NotificationChannel(REM_CH, "Будильник EAGLES", NotificationManager.IMPORTANCE_HIGH);
-            Uri snd = Uri.parse("android.resource://" + getPackageName() + "/" + R.raw.eagles_rem);
-            ch.setSound(snd, new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM)
-                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
-            ch.enableVibration(true);
-            ch.setVibrationPattern(new long[] {0, 400, 200, 400, 200, 400});
-            ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
-            nm.createNotificationChannel(ch);
-          }
-          // 1.17: уведомление собираем заново (как звонок): в копии Chrome-уведомления звук глушился (без звука при свёрнутом приложении)
-          Notification.Builder b = new Notification.Builder(this, REM_CH)
-              .setSmallIcon(R.drawable.ic_notify)
-              .setContentTitle(t != null ? t : "⏰ Будильник EAGLES")
-              .setContentText(notification.extras.getCharSequence(Notification.EXTRA_TEXT))
-              .setContentIntent(notification.contentIntent)
-              .setDeleteIntent(notification.deleteIntent)
-              .setCategory(Notification.CATEGORY_ALARM)
-              .setOnlyAlertOnce(false)
-              .setGroupAlertBehavior(Notification.GROUP_ALERT_ALL)
-              .setAutoCancel(true).setTimeoutAfter(10 * 60 * 1000L).setVisibility(Notification.VISIBILITY_PUBLIC);
-          if (notification.getLargeIcon() != null) b.setLargeIcon(notification.getLargeIcon());
-          if (notification.actions != null) for (Notification.Action a : notification.actions) b.addAction(a);   // «Отложить 10 мин» / «Готово» из sw.js
-          try {
-            Intent fs = new Intent(Intent.ACTION_VIEW, Uri.parse("https://app.eaglesteam.ru/karty.html"))
-                .setClass(this, EgLauncherActivity.class)   // без egCallId: открытие Карт не глушит будильник, глушит нажатие/смахивание
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-            b.setFullScreenIntent(PendingIntent.getActivity(this, 777000 + (platformId & 0xfff), fs,
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE), true);
-          } catch (Exception eF) {}
-          Notification out = b.build();
-          out.flags |= Notification.FLAG_INSISTENT;
-          nm.notify(platformTag, platformId, out);
-          return true;
-        }
-        // 1.9: свой канал «Сообщения EAGLES» с высокой важностью — уведомление всплывает поверх экрана.
-        // Старый канал (создан ещё в 1.1 Chrome-библиотекой с обычной важностью) поднять нельзя,
-        // поэтому перекладываем уведомление в новый канал сами.
-        if (nm.areNotificationsEnabled()) {
-          if (nm.getNotificationChannel(MSG_CH) == null) {
-            NotificationChannel ch = new NotificationChannel(MSG_CH, "Сообщения EAGLES", NotificationManager.IMPORTANCE_HIGH);
-            ch.enableVibration(true);
-            ch.setVibrationPattern(new long[] {0, 250, 150, 250});
-            ch.setShowBadge(true);
-            ch.setLockscreenVisibility(Notification.VISIBILITY_PRIVATE);
-            nm.createNotificationChannel(ch);
-          }
-          Notification.Builder b = Notification.Builder.recoverBuilder(this, notification);
-          b.setChannelId(MSG_CH);
-          b.setSmallIcon(R.drawable.ic_notify);
-          b.setOnlyAlertOnce(false).setGroupAlertBehavior(Notification.GROUP_ALERT_ALL);   // 1.17: звук и всплытие и при свёрнутом приложении
-          nm.notify(platformTag, platformId, b.build());
-          return true;
-        }
-      } catch (Exception eN) { android.util.Log.w("EAGLES", "notify branch failed", eN); }
-    }
-    return super.onNotifyNotificationWithChannel(platformTag, platformId, notification, channelName);
+        b.setChannelId(id);
+      } else {
+        b.setPriority(Notification.PRIORITY_HIGH).setDefaults(Notification.DEFAULT_SOUND | Notification.DEFAULT_VIBRATE);
+      }
+      b.setSmallIcon(R.drawable.ic_notify).setCategory(Notification.CATEGORY_MESSAGE)
+       .setVisibility(Notification.VISIBILITY_PRIVATE).setAutoCancel(true).setOnlyAlertOnce(false);
+      if (Build.VERSION.SDK_INT >= 26) b.setGroupAlertBehavior(Notification.GROUP_ALERT_ALL);
+      nm.notify(platformTag, platformId, b.build());
+    } catch (Exception e) { android.util.Log.w("EAGLES", "EYE message notification failed", e); }
+    return true;
   }
 
   // 1.18: страница Карт закрыла уведомление будильника (кнопка «Выключить» на сайте) — глушим звук
