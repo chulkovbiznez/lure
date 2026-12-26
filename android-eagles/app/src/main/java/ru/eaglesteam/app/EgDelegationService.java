@@ -50,12 +50,49 @@ public class EgDelegationService extends DelegationService {
       } else {
         b.setPriority(Notification.PRIORITY_HIGH).setDefaults(Notification.DEFAULT_SOUND | Notification.DEFAULT_VIBRATE);
       }
-      b.setSmallIcon(R.drawable.ic_notify).setCategory(Notification.CATEGORY_MESSAGE)
-       .setVisibility(Notification.VISIBILITY_PRIVATE).setAutoCancel(true).setOnlyAlertOnce(false);
-      if (Build.VERSION.SDK_INT >= 26) b.setGroupAlertBehavior(Notification.GROUP_ALERT_ALL);
+      // Only the already authorized preview text is rendered. A private notification still
+      // exposes no sender, body, or initials on the lockscreen's public version.
+      CharSequence incomingText = notification.extras.getCharSequence(Notification.EXTRA_TEXT);
+      String text = incomingText == null ? "" : incomingText.toString();
+      String sender = "", snippet = text;
+      int colon = text.indexOf(": ");
+      if (colon > 0 && colon <= 80) {
+        sender = text.substring(0, colon).trim();
+        snippet = text.substring(colon + 2).trim();
+      }
+      b.setContentTitle(sender.isEmpty() ? "EYE" : "EYE · " + sender)
+       .setContentText(snippet.isEmpty() ? "Новое сообщение" : snippet)
+       .setStyle(new Notification.BigTextStyle().bigText(snippet.isEmpty() ? "Новое сообщение" : snippet))
+       .setSmallIcon(R.drawable.ic_notify).setCategory(Notification.CATEGORY_MESSAGE)
+       .setVisibility(Notification.VISIBILITY_PRIVATE).setAutoCancel(true)
+       .setOnlyAlertOnce(false).setNumber(1).setGroup(null);
+      if (Build.VERSION.SDK_INT >= 26) b.setTimeoutAfter(0).setGroupAlertBehavior(Notification.GROUP_ALERT_ALL);
+      Notification.Builder pub = Build.VERSION.SDK_INT >= 26
+          ? new Notification.Builder(this, "eye_messages_v3") : new Notification.Builder(this);
+      pub.setSmallIcon(R.drawable.ic_notify).setContentTitle("EYE")
+          .setContentText("Новое сообщение").setVisibility(Notification.VISIBILITY_PUBLIC);
+      b.setPublicVersion(pub.build());
+      if (!sender.isEmpty()) b.setLargeIcon(initialsIcon(sender));
       nm.notify(platformTag, platformId, b.build());
     } catch (Exception e) { android.util.Log.w("EAGLES", "EYE message notification failed", e); }
     return true;
+  }
+
+  // Local initials badge; no external request or public copy of a private photo.
+  private android.graphics.Bitmap initialsIcon(String name) {
+    final int sz=128;
+    android.graphics.Bitmap bm=android.graphics.Bitmap.createBitmap(sz,sz,android.graphics.Bitmap.Config.ARGB_8888);
+    android.graphics.Canvas c=new android.graphics.Canvas(bm);
+    android.graphics.Paint p=new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+    p.setColor(0xFF28221A); c.drawCircle(64,64,61,p);
+    p.setStyle(android.graphics.Paint.Style.STROKE);p.setStrokeWidth(3);p.setColor(0xFFE4B955);c.drawCircle(64,64,59,p);
+    p.setStyle(android.graphics.Paint.Style.FILL);p.setColor(0xFFF9E5B1);
+    p.setTextAlign(android.graphics.Paint.Align.CENTER);p.setTypeface(android.graphics.Typeface.create("sans-serif-medium",android.graphics.Typeface.BOLD));
+    p.setTextSize(49);
+    StringBuilder initials=new StringBuilder();for(String word:name.trim().split("\\s+")) {if(word.isEmpty())continue;initials.appendCodePoint(word.codePointAt(0));if(initials.codePointCount(0,initials.length())==2)break;}
+    String label=initials.toString().toUpperCase(java.util.Locale.ROOT);if(label.isEmpty())label="E";
+    c.drawText(label,64,64-(p.ascent()+p.descent())/2,p);
+    return bm;
   }
 
   // 1.18: страница Карт закрыла уведомление будильника (кнопка «Выключить» на сайте) — глушим звук
