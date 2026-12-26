@@ -73,8 +73,29 @@ public class EgLauncherActivity extends LauncherActivity {
         super.onNewIntent(intent);
     }
 
+    /** All old and new shortcuts carry a target URL before the browser helper sees the intent.
+     * With no data, androidbrowserhelper deliberately ignores subsequent launcher taps. */
+    static String defaultRoute(String activityName) {
+        final String suffix = "?app=android&ac=28&ic=1";
+        switch (activityName) {
+            case "RazdelKontaktyActivity": return "https://eaglesteam.ru/contacts.html" + suffix;
+            case "RazdelKartyActivity": return "https://eaglesteam.ru/karty.html" + suffix;
+            case "RazdelLureActivity": return "https://lure.eaglesteam.ru/" + suffix;
+            case "RazdelEyrieActivity": return "https://eaglesteam.ru/eyrie.html" + suffix;
+            case "RazdelObuchenieActivity": return "https://eaglesteam.ru/obuchenie.html" + suffix;
+            default: return "https://eaglesteam.ru/profile.html?app=android&v=23&ac=28&ic=1";
+        }
+    }
+
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
+        // Preserve real deep links verbatim. Existing pinned ACTION_MAIN shortcuts have no URI.
+        Intent incoming = getIntent();
+        if (incoming != null && incoming.getData() == null) {
+            incoming.setData(Uri.parse(defaultRoute(getClass().getSimpleName())));
+            incoming.setAction(Intent.ACTION_VIEW);
+            setIntent(incoming);
+        }
         // 1.14: кнопки «Ответить»/«Отклонить» звонка EYE открывают нас напрямую — гасим уведомление (мелодия стихает)
         try {
             Intent in = getIntent();
@@ -89,6 +110,12 @@ public class EgLauncherActivity extends LauncherActivity {
         // 1.25: окна «положить 5 иконок» больше нет — иконки разделов добавляются из Профиля (eagles://icons?s=...)
         super.onCreate(savedInstanceState);
         if (isFinishing()) return;
+        // The helper reuses the running browser activity for a VIEW intent in the same task.
+        // On a warm launch avoid creating an independent Custom Tabs session or showing splash.
+        if (!isTaskRoot()) {
+            go();
+            return;
+        }
         final Uri START = getLaunchingUrl();
         final Uri ORIGIN = Uri.parse(START.getScheme() + "://" + START.getHost());
         showSplash();
